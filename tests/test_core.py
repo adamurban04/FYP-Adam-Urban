@@ -2,7 +2,7 @@ import json
 import tempfile
 import unittest
 from dataclasses import replace
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 from recon.core import Transaction, append_event, money_to_cents, reconcile, verify_audit
@@ -27,6 +27,24 @@ class MoneyTests(unittest.TestCase):
         for value in ["NaN", "Infinity", "-Infinity"]:
             with self.subTest(value=value), self.assertRaises(ValueError):
                 money_to_cents(value)
+
+
+class TransactionTests(unittest.TestCase):
+    def test_float_or_bool_amount_is_rejected(self):
+        for amount in [2450.0, True, "245000"]:
+            with self.subTest(amount=amount), self.assertRaises(TypeError):
+                Transaction("L001", "INV-1042", amount, date(2026, 3, 12))
+
+    def test_empty_id_is_rejected(self):
+        with self.assertRaises(ValueError):
+            Transaction(" ", "INV-1042", 245000, date(2026, 3, 12))
+
+    def test_timestamp_is_not_accepted_as_booking_date(self):
+        with self.assertRaises(TypeError):
+            Transaction("L001", "INV-1042", 245000, datetime(2026, 3, 12, 9, 30))
+
+    def test_negative_amount_is_allowed_for_refunds(self):
+        self.assertEqual(Transaction("L001", "", -500, date(2026, 3, 12)).amount_cents, -500)
 
 
 class MatchingTests(unittest.TestCase):

@@ -12,3 +12,12 @@ __pycache__/
 output/
 private/
 .DS_Store
+
+# packaging output
+*.egg-info/
+build/
+
+# downloaded dataset and generated cases (rebuilt from the scripts)
+data/recbench-*/
+data/cases/
+runs/*/traces/

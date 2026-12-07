@@ -35,6 +35,19 @@ class Transaction:
     amount_cents: int
     booking_date: date
 
+    def __post_init__(self):
+        # reject values that would quietly break exact matching later
+        if not isinstance(self.transaction_id, str) or not self.transaction_id.strip():
+            raise ValueError("transaction id must be non-empty text")
+        if not isinstance(self.reference, str):
+            raise TypeError("reference must be text (empty when missing)")
+        # bool is a subclass of int, and a float would bring back rounding errors
+        if isinstance(self.amount_cents, bool) or not isinstance(self.amount_cents, int):
+            raise TypeError("amount must be a whole number of cents")
+        # datetime is a subclass of date, but a time of day is not a booking date
+        if isinstance(self.booking_date, datetime) or not isinstance(self.booking_date, date):
+            raise TypeError("booking date must be a date without a time")
+
     def to_dict(self) -> dict:
         # use a readable date in the audit file
         return {
