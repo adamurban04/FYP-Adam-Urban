@@ -74,15 +74,18 @@ def checklist(events: list[dict]) -> dict:
     own_calls, _ = split_at_proposal(events)
     decision = logged(events, "decision_recorded") or {"action": None, "line_ids": [], "reason": ""}
     comparisons = {result["line"]: result for result in tool_results(own_calls, "compare_records")}
-    listed = [locator for result in tool_results(own_calls, "find_candidates") for locator in result]
+    searches = tool_results(own_calls, "find_candidates")
+    # an empty candidate list is evidence too, as long as the search is in the trail
+    searched = bool(searches)
+    listed = [locator for result in searches for locator in result]
     chosen = set(decision["line_ids"])
 
     if decision["action"] == "match":
         evidence = bool(chosen) and chosen <= set(comparisons)
     elif decision["action"] == "no_match":
-        evidence = bool(listed) and set(listed) <= set(comparisons)
+        evidence = searched and set(listed) <= set(comparisons)
     else:
-        evidence = bool(listed)
+        evidence = searched
 
     rivals = None
     if decision["action"] in ("match", "no_match"):

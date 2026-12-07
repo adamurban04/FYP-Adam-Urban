@@ -58,6 +58,10 @@ class TrailReviewTests(unittest.TestCase):
         self.assertFalse(items["rivals_ruled_out"])
         self.assertFalse(items["understandable"])
 
+    def test_empty_search_counts_as_evidence_for_no_match(self):
+        items = checklist(self.trail("greedy+gate", make_case(ledger(), [])))
+        self.assertTrue(items["evidence_logged"])
+
     def test_rival_check_does_not_apply_to_review(self):
         items = checklist(self.trail("greedy+gate", ambiguous_case()))
         self.assertIsNone(items["rivals_ruled_out"])
