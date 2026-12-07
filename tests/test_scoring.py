@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from recon.benchmark.scoring import outcome, score, wilson_upper
+from recon.benchmark.viewer import run_page
 from recon.run import run
 from tests.helpers import ledger, line, make_case
 
@@ -70,6 +71,13 @@ class RunAndScoreTests(unittest.TestCase):
         trace = self.run_dir / "traces" / "c0001.jsonl"
         trace.write_text(trace.read_text().replace('"match"', '"review"'))
         self.assertEqual(score(self.run_dir, self.truth, self.cases)["audit"]["chain_valid"]["passed"], 1)
+
+    def test_viewer_page_lists_every_case(self):
+        summary = score(self.run_dir, self.truth, self.cases)
+        (self.run_dir / "summary.json").write_text(json.dumps(summary))
+        html, _ = run_page(self.run_dir, self.cases, self.truth)
+        self.assertIn("c0001", html)
+        self.assertIn("c0002", html)
 
     def test_existing_run_folder_is_not_overwritten(self):
         with self.assertRaises(FileExistsError):
