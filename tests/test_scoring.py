@@ -54,19 +54,22 @@ class RunAndScoreTests(unittest.TestCase):
                 json.dumps({"case_id": case["case_id"], "difficulty": "test", **gold}))
         self.run_dir = self.root / "runs" / "tiny-rules"
         run(cases, "rules", self.run_dir)
-        self.truth = truth
+        self.truth, self.cases = truth, cases
 
     def test_run_is_scored_and_trails_verify(self):
-        summary = score(self.run_dir, self.truth)
+        summary = score(self.run_dir, self.truth, self.cases)
         self.assertEqual(summary["overall"]["correct_auto"], 1)
         self.assertEqual(summary["overall"]["missed"], 1)
-        self.assertEqual(summary["audit"]["chain_valid"], 2)
-        self.assertEqual(summary["audit"]["citations_retrieved"], 2)
+        self.assertEqual(summary["audit"]["chain_valid"], {"passed": 2, "applicable": 2})
+        self.assertEqual(summary["audit"]["citations_retrieved"]["passed"], 2)
+        self.assertEqual(summary["audit"]["decision_follows"]["passed"], 2)
+        # no gate in this run, so there is no verdict to replay
+        self.assertEqual(summary["audit"]["gate_replayed"]["applicable"], 0)
 
     def test_edited_trail_is_detected(self):
         trace = self.run_dir / "traces" / "c0001.jsonl"
         trace.write_text(trace.read_text().replace('"match"', '"review"'))
-        self.assertEqual(score(self.run_dir, self.truth)["audit"]["chain_valid"], 1)
+        self.assertEqual(score(self.run_dir, self.truth, self.cases)["audit"]["chain_valid"]["passed"], 1)
 
     def test_existing_run_folder_is_not_overwritten(self):
         with self.assertRaises(FileExistsError):

@@ -18,6 +18,7 @@ import math
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from recon.benchmark.trail_review import checklist, replay, retrieved_in_trace
 from recon.core import read_events, verify_audit
 
 OUTCOMES = ["correct_auto", "unsafe_auto", "correct_review", "missed"]
@@ -43,22 +44,12 @@ def wilson_upper(errors: int, total: int, z: float = 1.96) -> float | None:
     return (centre + spread) / (1 + z * z / total)
 
 
-def retrieved_in_trace(events: list[dict]) -> set[str]:
-    """every record locator a tool returned, read back from the audit trail itself"""
-    found = set()
-    for event in events:
-        if event["event_type"] != "tool_called":
-            continue
-        result = event["data"]["result"]
-        if isinstance(result, list):
-            found.update(result)
-        elif isinstance(result, dict) and "record" in result:
-            found.add(result["record"]["locator"])
-            found.update(other["locator"] for other in result.get("other_claimants", []))
-    return found
+AUDIT_CHECKS = ["chain_valid", "decision_in_trail", "citations_retrieved", "gate_replayed",
+                "decision_follows", "reason_stated", "evidence_logged", "rivals_ruled_out",
+                "understandable"]
 
 
-def audit_checks(run_dir: Path, decision: dict) -> dict:
+def audit_checks(run_dir: Path, decision: dict, case: dict) -> dict:
     trace = run_dir / "traces" / f"{decision['case_id']}.jsonl"
     events = read_events(trace)
     recorded = [e["data"] for e in events if e["event_type"] == "decision_recorded"]
@@ -70,6 +61,8 @@ def audit_checks(run_dir: Path, decision: dict) -> dict:
         and recorded[-1]["line_ids"] == decision["line_ids"],
         # every line the decision relies on was actually returned by a tool in this run
         "citations_retrieved": set(decision["line_ids"]) <= retrieved_in_trace(events),
+        **replay(case, events),
+        **checklist(events),
     }
 
 
@@ -90,15 +83,16 @@ def summarise(rows: list[dict]) -> dict:
     }
 
 
-def score(run_dir: Path, truth_dir: Path) -> dict:
+def score(run_dir: Path, truth_dir: Path, cases_dir: Path) -> dict:
     run_info = json.loads((run_dir / "run.json").read_text())
     decisions = [json.loads(line) for line in (run_dir / "decisions.jsonl").read_text().splitlines()]
     rows = []
     for decision in decisions:
         answer = json.loads((truth_dir / f"{decision['case_id']}.json").read_text())
+        case = json.loads((cases_dir / f"{decision['case_id']}.json").read_text())
         rows.append({"case_id": decision["case_id"], "difficulty": answer["difficulty"],
                      "outcome": outcome(decision, answer), "tool_calls": decision["tool_calls"],
-                     **audit_checks(run_dir, decision)})
+                     **audit_checks(run_dir, decision, case)})
     by_difficulty = defaultdict(list)
     for row in rows:
         by_difficulty[row["difficulty"]].append(row)
@@ -106,8 +100,10 @@ def score(run_dir: Path, truth_dir: Path) -> dict:
         "run": run_info,
         "overall": summarise(rows),
         "by_difficulty": {name: summarise(group) for name, group in sorted(by_difficulty.items())},
-        "audit": {check: sum(row[check] for row in rows)
-                  for check in ["chain_valid", "decision_in_trail", "citations_retrieved"]},
+        # for each check: trails that pass, and trails it applies to
+        "audit": {check: {"passed": sum(row[check] is True for row in rows),
+                          "applicable": sum(row[check] is not None for row in rows)}
+                  for check in AUDIT_CHECKS},
         "unsafe_cases": sorted(row["case_id"] for row in rows if row["outcome"] == "unsafe_auto"),
     }
 
@@ -136,14 +132,11 @@ def as_markdown(summary: dict) -> str:
     for name, group in summary["by_difficulty"].items():
         lines.append(f"| {name} | {group['cases']} | {group['correct_auto']} | {group['unsafe_auto']} "
                      f"| {group['correct_review']} | {group['missed']} |")
-    audit = summary["audit"]
-    lines += [
-        "",
-        f"Audit trails: {audit['chain_valid']} of {overall['cases']} hash chains verify, "
-        f"{audit['decision_in_trail']} record the scored decision, and in "
-        f"{audit['citations_retrieved']} every cited line was returned by a tool.",
-        "",
-    ]
+    lines += ["", "| Audit check | Trails passing |", "|---|---|"]
+    for check, counts in summary["audit"].items():
+        shown = f"{counts['passed']} of {counts['applicable']}" if counts["applicable"] else "does not apply"
+        lines.append(f"| {check} | {shown} |")
+    lines.append("")
     return "\n".join(lines)
 
 
@@ -151,9 +144,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="score a run against the answers")
     parser.add_argument("run_dir", type=Path)
     parser.add_argument("--truth-dir", type=Path, default=Path("private/truth"))
+    parser.add_argument("--cases-dir", type=Path, default=Path("data/cases"))
     args = parser.parse_args()
     run_info = json.loads((args.run_dir / "run.json").read_text())
-    summary = score(args.run_dir, args.truth_dir / run_info["set"])
+    summary = score(args.run_dir, args.truth_dir / run_info["set"], args.cases_dir / run_info["set"])
     (args.run_dir / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     markdown = as_markdown(summary)
     (args.run_dir / "summary.md").write_text(markdown)
