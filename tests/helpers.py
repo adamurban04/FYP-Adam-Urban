@@ -15,3 +15,17 @@ def line(line_id="L1", gross=10000, fee=300, net=9700, day=date(2025, 3, 10),
          fx_rate=None, entity_id="E1", processor="stratus", line_type="capture", payout_id="P1"):
     return SettlementLine(line_id, processor, line_type, ref, merchant_ref, entity_id, currency,
                           gross, fee, net, settle_currency, fx_rate, day, payout_id)
+
+
+def make_case(target, candidates, claimants=None, case_id="c0001"):
+    # a case in the same shape the case builder writes
+    claimants = claimants or {}
+    return {
+        "case_id": case_id,
+        "task": "ledger_settlement",
+        "question": "Which settlement line or lines does this ledger transaction correspond to?",
+        "target": target.to_dict(),
+        "candidates": [candidate.to_dict() for candidate in candidates],
+        "claimants": {candidate.locator: [other.to_dict() for other in claimants.get(candidate.line_id, [])]
+                      for candidate in candidates},
+    }
