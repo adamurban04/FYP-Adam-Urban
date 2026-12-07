@@ -1,0 +1,8 @@
+{
+ "system": "greedy+shuffle",
+ "set": "dev900",
+ "cases": 900,
+ "started": "2026-12-07T17:58:05+00:00",
+ "code_version": "2fb6f67",
+ "python": "3.12.7"
+}

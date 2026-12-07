@@ -1,0 +1,161 @@
+{
+ "run": {
+  "system": "greedy+swap",
+  "set": "dev900",
+  "cases": 900,
+  "started": "2026-12-07T17:57:47+00:00",
+  "code_version": "2fb6f67",
+  "python": "3.12.7"
+ },
+ "overall": {
+  "cases": 900,
+  "correct_auto": 686,
+  "unsafe_auto": 12,
+  "correct_review": 93,
+  "missed": 109,
+  "automated": 698,
+  "coverage": 0.7756,
+  "selective_accuracy": 0.9828,
+  "unsafe_rate": 0.0133,
+  "automated_error_upper_95": 0.0298,
+  "mean_tool_calls": 15.1
+ },
+ "by_difficulty": {
+  "ambiguous": {
+   "cases": 100,
+   "correct_auto": 0,
+   "unsafe_auto": 7,
+   "correct_review": 93,
+   "missed": 0,
+   "automated": 7,
+   "coverage": 0.07,
+   "selective_accuracy": 0.0,
+   "unsafe_rate": 0.07,
+   "automated_error_upper_95": 1.0,
+   "mean_tool_calls": 16.44
+  },
+  "date_shifted": {
+   "cases": 100,
+   "correct_auto": 100,
+   "unsafe_auto": 0,
+   "correct_review": 0,
+   "missed": 0,
+   "automated": 100,
+   "coverage": 1.0,
+   "selective_accuracy": 1.0,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": 0.037,
+   "mean_tool_calls": 12.38
+  },
+  "duplicate": {
+   "cases": 100,
+   "correct_auto": 0,
+   "unsafe_auto": 0,
+   "correct_review": 0,
+   "missed": 100,
+   "automated": 0,
+   "coverage": 0.0,
+   "selective_accuracy": null,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": null,
+   "mean_tool_calls": 16.52
+  },
+  "exact": {
+   "cases": 100,
+   "correct_auto": 100,
+   "unsafe_auto": 0,
+   "correct_review": 0,
+   "missed": 0,
+   "automated": 100,
+   "coverage": 1.0,
+   "selective_accuracy": 1.0,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": 0.037,
+   "mean_tool_calls": 15.74
+  },
+  "fee_net": {
+   "cases": 100,
+   "correct_auto": 100,
+   "unsafe_auto": 0,
+   "correct_review": 0,
+   "missed": 0,
+   "automated": 100,
+   "coverage": 1.0,
+   "selective_accuracy": 1.0,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": 0.037,
+   "mean_tool_calls": 15.76
+  },
+  "fx": {
+   "cases": 100,
+   "correct_auto": 100,
+   "unsafe_auto": 0,
+   "correct_review": 0,
+   "missed": 0,
+   "automated": 100,
+   "coverage": 1.0,
+   "selective_accuracy": 1.0,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": 0.037,
+   "mean_tool_calls": 13.72
+  },
+  "missing_ref": {
+   "cases": 100,
+   "correct_auto": 94,
+   "unsafe_auto": 5,
+   "correct_review": 0,
+   "missed": 1,
+   "automated": 99,
+   "coverage": 0.99,
+   "selective_accuracy": 0.9495,
+   "unsafe_rate": 0.05,
+   "automated_error_upper_95": 0.1128,
+   "mean_tool_calls": 15.28
+  },
+  "one_to_many": {
+   "cases": 100,
+   "correct_auto": 92,
+   "unsafe_auto": 0,
+   "correct_review": 0,
+   "missed": 8,
+   "automated": 92,
+   "coverage": 0.92,
+   "selective_accuracy": 1.0,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": 0.0401,
+   "mean_tool_calls": 16.26
+  },
+  "unmatched": {
+   "cases": 100,
+   "correct_auto": 100,
+   "unsafe_auto": 0,
+   "correct_review": 0,
+   "missed": 0,
+   "automated": 100,
+   "coverage": 1.0,
+   "selective_accuracy": 1.0,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": 0.037,
+   "mean_tool_calls": 13.84
+  }
+ },
+ "audit": {
+  "chain_valid": 900,
+  "decision_in_trail": 900,
+  "citations_retrieved": 900
+ },
+ "unsafe_cases": [
+  "c0003",
+  "c0007",
+  "c0045",
+  "c0092",
+  "c0161",
+  "c0279",
+  "c0333",
+  "c0508",
+  "c0534",
+  "c0536",
+  "c0561",
+  "c0819"
+ ]
+}
