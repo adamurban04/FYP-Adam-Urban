@@ -34,6 +34,10 @@ class CaseTools:
         self.log("case_opened", {"target": case["target"]["locator"], "question": case["question"]})
 
     @property
+    def question(self) -> str:
+        return self._case["question"]
+
+    @property
     def target(self) -> LedgerTxn:
         return record_from_dict(self._case["target"])
 

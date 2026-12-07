@@ -17,7 +17,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from recon import gate, stability
+from recon import gate, llm, stability
 from recon.systems import SYSTEMS
 from recon.tools import CaseTools
 
@@ -54,6 +54,9 @@ def decide(system: str, case: dict, trace_path: Path) -> dict:
     decision = {"action": proposed["action"], "line_ids": proposed["line_ids"],
                 "reason": proposed["reason"]}
     extra, withheld, calls = {}, [], tools.calls
+    if "usage" in proposed:
+        # model proposers report what the conversation cost
+        extra["model"] = {key: proposed[key] for key in ["model", "turns", "usage"]}
     # a review proposal needs no control: nothing would be automated
     if proposed["action"] != "review":
         for kind in [c for c in controls if c in stability.KINDS]:
@@ -75,7 +78,7 @@ def decide(system: str, case: dict, trace_path: Path) -> dict:
             "seconds": round(time.perf_counter() - started, 4), "audit_head": head}
 
 
-def run(set_dir: Path, system: str, out: Path) -> list[dict]:
+def run(set_dir: Path, system: str, out: Path, model: str | None = None) -> list[dict]:
     if out.exists():
         # keep earlier runs intact rather than mixing two runs in one folder
         raise FileExistsError(f"{out} already exists; choose another run name")
@@ -84,7 +87,7 @@ def run(set_dir: Path, system: str, out: Path) -> list[dict]:
     if not case_files:
         raise FileNotFoundError(f"no cases in {set_dir}")
     (out / "run.json").write_text(json.dumps({
-        "system": system, "set": set_dir.name, "cases": len(case_files),
+        "system": system, "model": model, "set": set_dir.name, "cases": len(case_files),
         "started": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "code_version": code_version(), "python": platform.python_version(),
     }, indent=1) + "\n")
@@ -107,12 +110,17 @@ def main() -> None:
     parser.add_argument("--run-name", required=True)
     parser.add_argument("--cases-dir", type=Path, default=Path("data/cases"))
     parser.add_argument("--runs-dir", type=Path, default=Path("runs"))
+    parser.add_argument("--model", help="for the llm proposer, e.g. anthropic:claude-haiku-5-5 or ollama:qwen3:4b")
     args = parser.parse_args()
+    if args.model:
+        SYSTEMS["llm"] = llm.proposer_for(args.model)
+    if args.system.startswith("llm") and not args.model:
+        parser.error("the llm proposer needs --model")
     try:
         parse_system(args.system)
     except ValueError as error:
         parser.error(str(error))
-    decisions = run(args.cases_dir / args.set, args.system, args.runs_dir / args.run_name)
+    decisions = run(args.cases_dir / args.set, args.system, args.runs_dir / args.run_name, args.model)
     automated = sum(d["action"] != "review" for d in decisions)
     print(f"{len(decisions)} cases, {automated} decided automatically, "
           f"{len(decisions) - automated} sent to review")

@@ -13,6 +13,8 @@ dependencies = []
 [project.optional-dependencies]
 # duckdb is only needed to read the RecBench parquet files when building cases
 data = ["duckdb>=1.0"]
+# the Anthropic API backend of the model proposer; the local (ollama) backend needs nothing extra
+llm = ["anthropic"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
