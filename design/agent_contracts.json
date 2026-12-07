@@ -1,12 +1,12 @@
 {
-  "status": "draft",
-  "purpose": "first bounded investigation loop",
+  "status": "tools implemented in src/recon/tools.py; model-driven loop planned",
+  "purpose": "bounded investigation of one reconciliation exception",
   "tools": [
-    {"name": "retrieve_candidates", "purpose": "load relevant bank records"},
-    {"name": "compare_records", "purpose": "calculate amount and date differences"},
-    {"name": "retrieve_supporting_record", "purpose": "find evidence linked to a transaction"}
+    {"name": "find_candidates", "purpose": "the settlement lines that might correspond to the target transaction"},
+    {"name": "get_record", "purpose": "one record in full; for a line, also the other ledger transactions that could claim it"},
+    {"name": "compare_records", "purpose": "deterministic comparison of a ledger transaction with a settlement line"}
   ],
-  "max_steps": 8,
-  "outcomes": ["recommend_match", "human_review"],
-  "implementation": "planned"
+  "proposal": {"action": ["match", "no_match", "review"], "line_ids": "locators of the lines relied on", "reason": "text"},
+  "decision": "the evidence gate allows the proposal or turns it into review",
+  "max_steps": 8
 }

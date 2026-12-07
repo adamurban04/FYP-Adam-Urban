@@ -1,0 +1,14 @@
+# Design decisions
+
+Each decision with the reason for it. Numbers in brackets are where it is in the code.
+
+1. **Whole minor units for money.** Amounts are integers (cents, or yen for JPY). The processor's fx rate is kept as decimal text, and conversions use `Decimal`, so no amount check depends on binary floating point (`records.py`, `compare.py`).
+2. **One pairing first: ledger to settlement line.** It holds most of RecBench's difficulty types (fees, fx, date shifts, split captures, missing references, duplicates, ambiguous pairs, transactions with no counterpart). Bank deposits made of several payouts or lines are a second pairing for later.
+3. **Answers never reach a case.** Cases are built from a database that holds only the ledger and the settlement lines. Answers come from a second database that holds only the truth and label tables, and they are written to `private/truth/`, which is not committed (`benchmark/recbench.py`, `benchmark/cases.py`).
+4. **Pool rule.** Every nearby line the comparator cannot rule out is offered (up to 40), padded with the closest lines it can rule out (up to 8 in total, at least 2), plus unlinked pieces of split captures when the ledger has no processor reference (up to 12). The pool is sorted by id. Without decoys, a single candidate would give the answer away.
+5. **Comparator tolerances.** Date gap at most 2 days. A charge's fee is at most 17% of the amount plus 0.50, and a converted net must be at least 80% of the converted amount. A refund's net may move 5% with the rate, and a chargeback may add a fee of up to 30.00. These cover the fee and fx ranges in the development period and were fixed before any system was scored.
+6. **Three tools only, all read-only.** A small, fixed tool set keeps every system comparable, makes every call loggable, and means a system cannot change the data it is judging.
+7. **The gate decides, not the proposer.** The gate recomputes every check itself and needs a stated reason to rule out each rival that fits as well as the proposal. A proposal it cannot fully justify becomes a review. This keeps the safety property independent of how good, or how confident, the proposer is.
+8. **Hash-chained trail per case.** Each event stores the hash of the previous one, and the head hash is kept with the decision, so editing or truncating a trail is detected when it is scored. It is tamper-evident, not tamper-proof.
+9. **Scoring with deferral.** A review is correct when review was the right action, or when the answer was never offered. An automatic decision is unsafe when it is wrong or when the case needed a person. Coverage and unsafe decisions are always reported together, because a system that reviews everything is perfectly safe and useless.
+10. **Time split.** Development cases come only from before 1 October 2025. The last three months are held back, because the tolerances and the gate were designed while looking at development data.
