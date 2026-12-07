@@ -96,9 +96,15 @@ def score(run_dir: Path, truth_dir: Path, cases_dir: Path) -> dict:
     by_difficulty = defaultdict(list)
     for row in rows:
         by_difficulty[row["difficulty"]].append(row)
+    used = [d["model"] for d in decisions if "model" in d]
+    model = {"cases": len(used),
+             "input_tokens": sum(m["usage"].get("input_tokens", 0) for m in used),
+             "output_tokens": sum(m["usage"].get("output_tokens", 0) for m in used),
+             "mean_turns": round(sum(m["turns"] for m in used) / len(used), 2)} if used else None
     return {
         "run": run_info,
         "overall": summarise(rows),
+        "model": model,
         "by_difficulty": {name: summarise(group) for name, group in sorted(by_difficulty.items())},
         # for each check: trails that pass, and trails it applies to
         "audit": {check: {"passed": sum(row[check] is True for row in rows),
@@ -125,6 +131,12 @@ def as_markdown(summary: dict) -> str:
         f"| Correctly sent to review | {overall['correct_review']} |",
         f"| Sent to review although answerable | {overall['missed']} |",
         f"| Mean tool calls per case | {overall['mean_tool_calls']} |",
+    ]
+    if summary.get("model"):
+        model = summary["model"]
+        lines.append(f"| Model tokens (input / output) | {model['input_tokens']} / {model['output_tokens']}, "
+                     f"{model['mean_turns']} turns per case |")
+    lines += [
         "",
         "| Difficulty | Cases | Correct auto | Unsafe auto | Correct review | Missed |",
         "|---|---|---|---|---|---|",

@@ -15,6 +15,7 @@ import argparse
 import json
 import random
 import re
+from collections import defaultdict
 from pathlib import Path
 
 from recon.benchmark.recbench import open_truth, open_visible, rows
@@ -46,6 +47,8 @@ SETS = {
     "dev900": {"stratified": {name: 100 for name in DIFFICULTIES}},
     "natural5000": {"natural": 5000},
 }
+# small subsets of an existing set, for model runs; same cases, so results compare directly
+SUBSETS = {"pilot18": {"from": "dev225", "per_type": 2}}
 
 _PART_SUFFIX = re.compile(r"-\d{1,2}$")
 
@@ -250,14 +253,35 @@ def build_set(root: Path, set_name: str, seed: int, cases_dir: Path, truth_dir: 
     return {"cases": len(targets), "gold_unreachable": unreachable}
 
 
+def build_subset(name: str, cases_dir: Path, truth_dir: Path) -> int:
+    """copy the first few cases of each difficulty type from a set that is already built"""
+    spec = SUBSETS[name]
+    taken = defaultdict(int)
+    for path in sorted((truth_dir / spec["from"]).glob("c*.json")):
+        answer = json.loads(path.read_text())
+        if taken[answer["difficulty"]] >= spec["per_type"]:
+            continue
+        taken[answer["difficulty"]] += 1
+        case = json.loads((cases_dir / spec["from"] / path.name).read_text())
+        write_json(cases_dir / name / path.name, case)
+        write_json(truth_dir / name / path.name, answer)
+    write_json(cases_dir / name / "manifest.json", {"set": name, "subset_of": spec["from"],
+                                                    "cases": sum(taken.values())})
+    return sum(taken.values())
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="build a case set from RecBench")
-    parser.add_argument("--set", required=True, choices=sorted(SETS))
+    parser.add_argument("--set", required=True, choices=sorted(SETS) + sorted(SUBSETS))
     parser.add_argument("--seed", type=int, default=4242)
     parser.add_argument("--recbench", type=Path, default=Path("data/recbench-small"))
     parser.add_argument("--cases-dir", type=Path, default=Path("data/cases"))
     parser.add_argument("--truth-dir", type=Path, default=Path("private/truth"))
     args = parser.parse_args()
+    if args.set in SUBSETS:
+        count = build_subset(args.set, args.cases_dir, args.truth_dir)
+        print(f"{count} cases copied to {args.cases_dir / args.set}")
+        return
     result = build_set(args.recbench, args.set, args.seed, args.cases_dir, args.truth_dir)
     print(f"{result['cases']} cases written to {args.cases_dir / args.set}")
     print(f"answer not among the candidates: {len(result['gold_unreachable'])}")
