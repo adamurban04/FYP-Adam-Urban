@@ -29,6 +29,7 @@ MIN_DECOYS = 2           # always include at least this many decoys when they ex
 MAX_CONSISTENT = 40      # safety cap on lines the comparator cannot rule out
 AMOUNT_BAND_SHARE = 0.2  # lines within this share of the amount are close enough to look at
 MAX_CLAIMANTS = 5        # other ledger transactions shown for each candidate line
+MAX_LOOSE_PARTS = 12     # unlinked pieces of split captures offered when the ledger has no reference
 
 # the evaluation period starts here; development cases come only from before it
 TEST_PERIOD_START = "2025-10-01"
@@ -65,11 +66,23 @@ def nearby_lines(con, txn: LedgerTxn) -> list[SettlementLine]:
         "select * from settlement_lines where processor = ? and entity_id = ? "
         "and gross_currency = ? and abs(date_diff('day', sales_date, ?::date)) <= ? and ("
         "  processor_txn_ref = ? or starts_with(processor_txn_ref, ?) or merchant_ref = ? "
-        f"  or abs({_amount_proxy_sql()} - ?) <= ?)"
+        f"  or abs({_amount_proxy_sql()} - ?) <= ? "
+        # without a processor reference, a split capture can only be found from its pieces:
+        # smaller lines with no order reference whose own reference ends in -1, -2 ...
+        "  or (? and merchant_ref is null and regexp_matches(processor_txn_ref, '-[0-9]{1,2}$') "
+        f"      and abs({_amount_proxy_sql()}) < abs(?)))"
     ), [txn.processor, txn.entity_id, txn.currency, txn.created_date, MAX_DATE_GAP_DAYS,
         txn.processor_ref or "", (txn.processor_ref or "\x00") + "-", txn.order_id or "",
-        txn.amount_minor, band])
+        txn.amount_minor, band, txn.processor_ref is None, txn.amount_minor])
     return [SettlementLine.from_row(row) for row in found]
+
+
+def is_loose_part(txn: LedgerTxn, line: SettlementLine, result: dict) -> bool:
+    """an unlinked piece of some split capture that could belong to this transaction"""
+    return (txn.processor_ref is None and result["reference"] == "none"
+            and bool(_PART_SUFFIX.search(line.processor_txn_ref or ""))
+            and result["same_processor"] and result["same_entity"] and result["same_currency"]
+            and result["type_fits"] and abs(result["date_gap_days"]) <= MAX_DATE_GAP_DAYS)
 
 
 def select_pool(txn: LedgerTxn, lines: list[SettlementLine]) -> list[SettlementLine]:
@@ -78,12 +91,18 @@ def select_pool(txn: LedgerTxn, lines: list[SettlementLine]) -> list[SettlementL
     the rule looks only at visible fields, and the pool is sorted by id so the
     position of a line says nothing about whether it is the answer
     """
-    consistent, decoys = [], []
+    consistent, loose_parts, decoys = [], [], []
     for line in lines:
         result = compare(txn, line)
-        (consistent if result["consistent"] else decoys).append((result["link_strength"], line))
+        if result["consistent"]:
+            consistent.append((result["link_strength"], line))
+        elif is_loose_part(txn, line, result):
+            loose_parts.append(line)
+        else:
+            decoys.append((0, line))
     consistent.sort(key=lambda pair: (-pair[0], pair[1].line_id))
     kept = [line for _, line in consistent[:MAX_CONSISTENT]]
+    kept += sorted(loose_parts, key=lambda line: line.line_id)[:MAX_LOOSE_PARTS]
 
     def distance(line: SettlementLine) -> int:
         reported = line.gross_amount_minor
@@ -218,7 +237,7 @@ def build_set(root: Path, set_name: str, seed: int, cases_dir: Path, truth_dir: 
         "development_period_before": TEST_PERIOD_START,
         "pool_rule": {"POOL_SIZE": POOL_SIZE, "MIN_DECOYS": MIN_DECOYS,
                       "MAX_CONSISTENT": MAX_CONSISTENT, "AMOUNT_BAND_SHARE": AMOUNT_BAND_SHARE,
-                      "MAX_CLAIMANTS": MAX_CLAIMANTS},
+                      "MAX_CLAIMANTS": MAX_CLAIMANTS, "MAX_LOOSE_PARTS": MAX_LOOSE_PARTS},
     }
     write_json(cases_dir / set_name / "manifest.json", summary)
     # the difficulty mix is answer information, so it stays with the truth

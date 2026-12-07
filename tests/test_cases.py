@@ -39,6 +39,17 @@ class PoolTests(unittest.TestCase):
         self.assertEqual(forward, backward)
         self.assertEqual(forward, sorted(forward))
 
+    def test_unlinked_split_capture_pieces_are_kept(self):
+        # the ledger has no processor reference, so the pieces cannot be linked to it
+        txn = ledger(processor_ref=None, order_id=None)
+        pieces = [line("L1", gross=4000, ref="ch_bbbb-1", merchant_ref=None),
+                  line("L2", gross=6000, ref="ch_bbbb-2", merchant_ref=None)]
+        decoys = [line(f"L9{n}", gross=10000 + n, ref=f"ch_other{n}", merchant_ref=f"ORD-9{n}")
+                  for n in range(1, 10)]
+        kept = [c.line_id for c in cases.select_pool(txn, decoys + pieces)]
+        self.assertIn("L1", kept)
+        self.assertIn("L2", kept)
+
 
 class BuildTests(unittest.TestCase):
     def setUp(self):
