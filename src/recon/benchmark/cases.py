@@ -41,6 +41,10 @@ SETS = {
     "dev225": {"stratified": {name: 25 for name in DIFFICULTIES}},
     # RecBench's natural mix, mostly easy, to show what a typical day looks like
     "natural500": {"natural": 500},
+    # larger versions for the deterministic systems, which cost nothing to run;
+    # the small sets above stay for language-model runs, where every case costs
+    "dev900": {"stratified": {name: 100 for name in DIFFICULTIES}},
+    "natural5000": {"natural": 5000},
 }
 
 _PART_SUFFIX = re.compile(r"-\d{1,2}$")
