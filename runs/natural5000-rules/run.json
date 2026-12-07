@@ -1,0 +1,8 @@
+{
+ "system": "rules",
+ "set": "natural5000",
+ "cases": 5000,
+ "started": "2026-12-07T18:50:05+00:00",
+ "code_version": "509a6cc",
+ "python": "3.12.7"
+}
