@@ -22,4 +22,14 @@ Code version fe4d07c, 500 cases.
 | missing_ref | 3 | 0 | 0 | 0 | 3 |
 | one_to_many | 3 | 0 | 0 | 0 | 3 |
 
-Audit trails: 500 of 500 hash chains verify, 500 record the scored decision, and in 500 every cited line was returned by a tool.
+| Audit check | Trails passing |
+|---|---|
+| chain_valid | 500 of 500 |
+| decision_in_trail | 500 of 500 |
+| citations_retrieved | 500 of 500 |
+| gate_replayed | does not apply |
+| decision_follows | 500 of 500 |
+| reason_stated | 500 of 500 |
+| evidence_logged | 500 of 500 |
+| rivals_ruled_out | 299 of 299 |
+| understandable | 500 of 500 |

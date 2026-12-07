@@ -140,9 +140,42 @@
   }
  },
  "audit": {
-  "chain_valid": 900,
-  "decision_in_trail": 900,
-  "citations_retrieved": 900
+  "chain_valid": {
+   "passed": 900,
+   "applicable": 900
+  },
+  "decision_in_trail": {
+   "passed": 900,
+   "applicable": 900
+  },
+  "citations_retrieved": {
+   "passed": 900,
+   "applicable": 900
+  },
+  "gate_replayed": {
+   "passed": 0,
+   "applicable": 0
+  },
+  "decision_follows": {
+   "passed": 900,
+   "applicable": 900
+  },
+  "reason_stated": {
+   "passed": 900,
+   "applicable": 900
+  },
+  "evidence_logged": {
+   "passed": 900,
+   "applicable": 900
+  },
+  "rivals_ruled_out": {
+   "passed": 687,
+   "applicable": 804
+  },
+  "understandable": {
+   "passed": 783,
+   "applicable": 900
+  }
  },
  "unsafe_cases": [
   "c0003",

@@ -23,4 +23,14 @@ Code version 2fb6f67, 900 cases.
 | one_to_many | 100 | 92 | 6 | 0 | 2 |
 | unmatched | 100 | 100 | 0 | 0 | 0 |
 
-Audit trails: 900 of 900 hash chains verify, 900 record the scored decision, and in 900 every cited line was returned by a tool.
+| Audit check | Trails passing |
+|---|---|
+| chain_valid | 900 of 900 |
+| decision_in_trail | 900 of 900 |
+| citations_retrieved | 900 of 900 |
+| gate_replayed | does not apply |
+| decision_follows | 900 of 900 |
+| reason_stated | 900 of 900 |
+| evidence_logged | 900 of 900 |
+| rivals_ruled_out | 687 of 804 |
+| understandable | 783 of 900 |

@@ -23,4 +23,14 @@ Code version fe4d07c, 225 cases.
 | one_to_many | 25 | 0 | 0 | 0 | 25 |
 | unmatched | 25 | 0 | 0 | 0 | 25 |
 
-Audit trails: 225 of 225 hash chains verify, 225 record the scored decision, and in 225 every cited line was returned by a tool.
+| Audit check | Trails passing |
+|---|---|
+| chain_valid | 225 of 225 |
+| decision_in_trail | 225 of 225 |
+| citations_retrieved | 225 of 225 |
+| gate_replayed | does not apply |
+| decision_follows | 225 of 225 |
+| reason_stated | 225 of 225 |
+| evidence_logged | 225 of 225 |
+| rivals_ruled_out | 40 of 40 |
+| understandable | 225 of 225 |
