@@ -17,6 +17,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from recon import gate
 from recon.systems import SYSTEMS
 from recon.tools import CaseTools
 
@@ -32,13 +33,22 @@ def code_version() -> str:
 
 def decide(system: str, case: dict, trace_path: Path) -> dict:
     started = time.perf_counter()
+    proposer, gated = system.removesuffix("+gate"), system.endswith("+gate")
     tools = CaseTools(case, trace_path)
-    proposed = SYSTEMS[system](tools)
-    tools.log("proposal_made", {"system": system, **proposed})
+    proposed = SYSTEMS[proposer](tools)
+    tools.log("proposal_made", {"system": proposer, **proposed})
     decision = {"action": proposed["action"], "line_ids": proposed["line_ids"],
                 "reason": proposed["reason"]}
+    extra = {}
+    if gated:
+        verdict = gate.check(case, proposed, tools.retrieved)
+        tools.log("gate_checked", verdict)
+        extra["gate_failed"] = verdict["failed"]
+        if not verdict["allowed"]:
+            decision = {"action": "review", "line_ids": [],
+                        "reason": "evidence gate: " + ", ".join(verdict["failed"])}
     head = tools.log("decision_recorded", decision)
-    return {"case_id": case["case_id"], **decision, "tool_calls": tools.calls,
+    return {"case_id": case["case_id"], **decision, **extra, "tool_calls": tools.calls,
             "seconds": round(time.perf_counter() - started, 4), "audit_head": head}
 
 
@@ -68,7 +78,9 @@ def run(set_dir: Path, system: str, out: Path) -> list[dict]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="run a system over a case set")
     parser.add_argument("--set", required=True)
-    parser.add_argument("--system", required=True, choices=sorted(SYSTEMS))
+    # "+gate" puts the evidence gate between a system's proposal and the decision
+    choices = sorted(SYSTEMS) + [name + "+gate" for name in sorted(SYSTEMS)]
+    parser.add_argument("--system", required=True, choices=choices)
     parser.add_argument("--run-name", required=True)
     parser.add_argument("--cases-dir", type=Path, default=Path("data/cases"))
     parser.add_argument("--runs-dir", type=Path, default=Path("runs"))

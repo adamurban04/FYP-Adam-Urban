@@ -4,6 +4,10 @@ each system returns a proposal: an action (match, no_match or review), the
 settlement lines it relies on, and a short reason. the proposal is written to
 the audit chain by the runner before anything else happens to it
 """
+import random
+
+from recon.compare import parts_add_up
+from recon.records import record_from_dict
 from recon.tools import CaseTools
 
 
@@ -32,4 +36,31 @@ def rules(tools: CaseTools) -> dict:
     return proposal("match", strict, "one line with the same reference, amount and date")
 
 
-SYSTEMS = {"rules": rules}
+def greedy(tools: CaseTools) -> dict:
+    """a deliberately naive proposer that always commits to an answer
+
+    it stands in for an over-confident model while the gate is tested: it takes
+    the best-fitting line (strongest reference link, then smallest date gap)
+    and breaks remaining ties at random. it never looks at other claimants and
+    never sends a case to review"""
+    target = tools.target
+    fitting = []
+    for candidate in tools.find_candidates():
+        result = tools.compare_records(target.locator, candidate["locator"])
+        if result["consistent"]:
+            fitting.append((candidate, result))
+    if not fitting:
+        return proposal("no_match", [], "no candidate line fits")
+    parts = [c for c, r in fitting if r["amount"] == "part_of_amount"]
+    if len(parts) > 1 and parts_add_up(target, [record_from_dict(c) for c in parts]):
+        return proposal("match", [c["locator"] for c in parts], "the parts add up to the amount")
+    whole = [(c, r) for c, r in fitting if r["amount"] != "part_of_amount"] or fitting
+    best = max((r["link_strength"], -abs(r["date_gap_days"])) for _, r in whole)
+    tied = sorted(c["locator"] for c, r in whole
+                  if (r["link_strength"], -abs(r["date_gap_days"])) == best)
+    # seeded by the case id, so a rerun makes the same choice
+    chosen = random.Random(tools.case_id).choice(tied)
+    return proposal("match", [chosen], f"best fitting line out of {len(tied)} equally good")
+
+
+SYSTEMS = {"rules": rules, "greedy": greedy}
