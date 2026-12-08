@@ -119,9 +119,12 @@ class BackendFormatTests(unittest.TestCase):
         replies = [{"message": {"role": "assistant", "content": "",
                                 "tool_calls": [{"function": {"name": "find_candidates", "arguments": {}}}]},
                     "done_reason": "stop", "prompt_eval_count": 40, "eval_count": 4}]
-        session = llm.OllamaSession("some-model", post=lambda body: replies[0])
+        sent = []
+        session = llm.OllamaSession("some-model", post=lambda body: sent.append(body) or replies[0])
         first = session.start("instructions", "opening", llm.TOOL_SPECS)
         self.assertEqual((first.calls[0].name, first.usage["input_tokens"]), ("find_candidates", 40))
+        # a context window large enough that the start of the case is not dropped
+        self.assertGreaterEqual(sent[0]["options"]["num_ctx"], 16384)
 
     def test_unknown_backend_is_refused(self):
         with self.assertRaises(ValueError):

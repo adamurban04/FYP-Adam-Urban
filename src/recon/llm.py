@@ -175,6 +175,10 @@ class AnthropicSession:
 class OllamaSession:
     """one conversation with a local model served by ollama"""
 
+    # ollama's default context is a few thousand tokens and it drops the start of a longer
+    # conversation without saying so; a case with eight candidate lines needs more than that
+    CONTEXT_TOKENS = 16384
+
     def __init__(self, model: str, url: str = "http://localhost:11434/api/chat", post=None):
         self.model, self.url, self.post = model, url, post or self._post
 
@@ -195,7 +199,7 @@ class OllamaSession:
 
     def _ask(self) -> Turn:
         reply = self.post({"model": self.model, "messages": self.messages, "tools": self.tools,
-                           "stream": False, "think": False, "options": {"temperature": 0}})
+                           "stream": False, "think": False, "options": {"temperature": 0, "num_ctx": self.CONTEXT_TOKENS}})
         message = reply["message"]
         self.messages.append(message)
         calls = [Call(str(index), c["function"]["name"], c["function"].get("arguments") or {})
