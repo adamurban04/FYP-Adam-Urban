@@ -58,6 +58,10 @@ tr.target td { background:var(--soft); }
 .tag.answer { border-color:var(--good); color:var(--good); }
 ol.trail { margin:0; padding-left:22px; color:var(--text); }
 ol.trail li { margin:3px 0; } ol.trail .muted, .muted { color:var(--muted); }
+.pick { margin:0 0 10px; display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; }
+.pick .muted { width:64px; font-size:12px; }
+.pick label { cursor:pointer; white-space:nowrap; }
+.pick input { accent-color:#1d1d1f; margin:0 4px 0 0; vertical-align:-1px; }
 .ok { color:var(--good); } .no { color:var(--bad); }
 """
 
@@ -206,20 +210,68 @@ def run_page(run_dir: Path, cases_dir: Path, truth_dir: Path) -> tuple[str, dict
     return page(f"{info['system']} on {info['set']}", body, FILTER_SCRIPT), summary
 
 
+SET_ORDER = ["pilot18", "dev225", "dev900", "natural500", "natural5000"]
+SYSTEM_ORDER = ["rules", "greedy", "greedy+repeat", "greedy+shuffle", "greedy+swap", "greedy+gate", "greedy+swap+gate"]
+
+INDEX_SCRIPT = """
+function applyFilters() {
+  var on = function (group) {
+    return Array.from(document.querySelectorAll('input[data-group=' + group + ']:checked')).map(function (b) { return b.value; });
+  };
+  var sets = on('set'), systems = on('system');
+  document.querySelectorAll('tr[data-set]').forEach(function (row) {
+    row.style.display = sets.includes(row.dataset.set) && systems.includes(row.dataset.system) ? '' : 'none';
+  });
+}
+document.querySelectorAll('input[data-group]').forEach(function (box) { box.addEventListener('change', applyFilters); });
+"""
+
+COLUMN_NOTES = [
+    ("Automatic", "cases the system decided itself (match or no match); the share of all cases is the coverage"),
+    ("Wrong automatic", "automatic decisions that differ from the RecBench answer, or that automated a case needing a person"),
+    ("Error bound", "with 95% confidence, the true error rate of the automatic decisions is at most this; it shrinks as more automatic decisions are scored"),
+    ("Reviewed, needed", "sent to a person, and that was the right call (the case is genuinely ambiguous, or the answer was not offered)"),
+    ("Reviewed, answerable", "sent to a person although the evidence gave the answer: lost coverage, not an error"),
+    ("Checklist", "trails where a reviewer can follow the decision: reason stated, comparisons logged, every fitting rival ruled out with a reason"),
+]
+
+
+def order(name: str, known: list[str]) -> int:
+    return known.index(name) if name in known else len(known)
+
+
 def index_page(summaries: list[tuple[str, dict]]) -> str:
-    rows = "".join(
-        f"<tr><td><a href='{name}.html'>{escape(s['run']['system'])}</a></td><td>{escape(s['run']['set'])}</td>"
-        f"<td class='n'>{s['overall']['cases']}</td><td class='n'>{s['overall']['automated']}</td>"
-        f"<td class='n'>{s['overall']['unsafe_auto']}</td>"
-        f"<td class='n'>{'' if s['overall']['automated_error_upper_95'] is None else format(s['overall']['automated_error_upper_95'] * 100, '.2f') + '%'}</td>"
-        f"<td class='n'>{s['overall']['correct_review'] + s['overall']['missed']}</td>"
-        f"<td class='n'>{s['audit']['understandable']['passed']} of {s['overall']['cases']}</td></tr>"
-        for name, s in summaries)
+    summaries = sorted(summaries, key=lambda item: (order(item[1]["run"]["set"], SET_ORDER), item[1]["run"]["set"],
+                                                    order(item[1]["run"]["system"], SYSTEM_ORDER), item[1]["run"]["system"]))
+    rows = []
+    for name, s in summaries:
+        run, overall = s["run"], s["overall"]
+        bound = overall["automated_error_upper_95"]
+        rows.append(
+            f"<tr data-set='{escape(run['set'])}' data-system='{escape(run['system'])}'>"
+            f"<td><a href='{name}.html'>{escape(run['system'])}</a></td><td>{escape(run['set'])}</td>"
+            f"<td class='n'>{overall['cases']}</td>"
+            f"<td class='n'>{overall['automated']} <span class='muted'>({overall['coverage'] * 100:.0f}%)</span></td>"
+            f"<td class='n'>{overall['unsafe_auto']}</td>"
+            f"<td class='n'>{'' if bound is None else format(bound * 100, '.2f') + '%'}</td>"
+            f"<td class='n'>{overall['correct_review']}</td><td class='n'>{overall['missed']}</td>"
+            f"<td class='n'>{s['audit']['understandable']['passed']} of {overall['cases']}</td></tr>")
+
+    def boxes(group: str, values: list[str]) -> str:
+        return "".join(f"<label><input type='checkbox' data-group='{group}' value='{escape(v)}' checked> {escape(v)}</label>"
+                       for v in values)
+
+    sets = sorted({s["run"]["set"] for _, s in summaries}, key=lambda v: (order(v, SET_ORDER), v))
+    systems = sorted({s["run"]["system"] for _, s in summaries}, key=lambda v: (order(v, SYSTEM_ORDER), v))
+    notes = "".join(f"<tr><td>{escape(column)}</td><td class='muted'>{escape(text)}</td></tr>" for column, text in COLUMN_NOTES)
     body = ("<h1>Runs</h1><p class='sub'>Development cases from RecBench. Each row opens the run's cases and trails.</p>"
+            f"<div class='pick'><span class='muted'>Sets</span>{boxes('set', sets)}</div>"
+            f"<div class='pick'><span class='muted'>Systems</span>{boxes('system', systems)}</div>"
             "<table><tr><th>System</th><th>Set</th><th class='n'>Cases</th><th class='n'>Automatic</th>"
-            "<th class='n'>Wrong automatic</th><th class='n'>Error bound (95%)</th><th class='n'>To review</th>"
-            f"<th class='n'>Trails passing the checklist</th></tr>{rows}</table>")
-    return page("Runs", body)
+            "<th class='n'>Wrong automatic</th><th class='n'>Error bound (95%)</th><th class='n'>Reviewed, needed</th>"
+            "<th class='n'>Reviewed, answerable</th><th class='n'>Checklist</th></tr>"
+            f"{''.join(rows)}</table><h2>Columns</h2><table>{notes}</table>")
+    return page("Runs", body, INDEX_SCRIPT)
 
 
 def main() -> None:
