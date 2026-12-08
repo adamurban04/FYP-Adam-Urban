@@ -1,0 +1,9 @@
+{
+ "system": "greedy+repeat",
+ "model": null,
+ "set": "natural5000",
+ "cases": 5000,
+ "started": "2026-12-08T18:17:49+00:00",
+ "code_version": "c593cd5",
+ "python": "3.12.7"
+}

@@ -1,6 +1,6 @@
 # greedy on natural5000
 
-Code version 509a6cc, 5000 cases.
+Code version c593cd5, 5000 cases.
 
 | | Value |
 |---|---|

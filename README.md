@@ -22,7 +22,7 @@ Reconciliation matches a company's own ledger against what its payment processor
 | Reopening a decision when a competing record arrives later | not built |
 | PostgreSQL persistence, API, review screen | not built (draft schema in `design/`) |
 
-107 unit tests run on Python 3.10 and 3.12 on every push.
+108 unit tests run on Python 3.10 and 3.12 on every push.
 
 ## How a case is decided
 

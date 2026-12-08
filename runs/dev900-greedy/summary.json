@@ -1,10 +1,11 @@
 {
  "run": {
   "system": "greedy",
+  "model": null,
   "set": "dev900",
   "cases": 900,
-  "started": "2026-12-07T17:58:28+00:00",
-  "code_version": "2fb6f67",
+  "started": "2026-12-08T18:15:07+00:00",
+  "code_version": "c593cd5",
   "python": "3.12.7"
  },
  "overall": {
@@ -20,6 +21,7 @@
   "automated_error_upper_95": 0.2088,
   "mean_tool_calls": 7.55
  },
+ "model": null,
  "by_difficulty": {
   "ambiguous": {
    "cases": 100,

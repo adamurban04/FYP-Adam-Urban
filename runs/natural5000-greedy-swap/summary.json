@@ -1,0 +1,186 @@
+{
+ "run": {
+  "system": "greedy+swap",
+  "model": null,
+  "set": "natural5000",
+  "cases": 5000,
+  "started": "2026-12-08T18:21:02+00:00",
+  "code_version": "c593cd5",
+  "python": "3.12.7"
+ },
+ "overall": {
+  "cases": 5000,
+  "correct_auto": 4971,
+  "unsafe_auto": 2,
+  "correct_review": 9,
+  "missed": 18,
+  "automated": 4973,
+  "coverage": 0.9946,
+  "selective_accuracy": 0.9996,
+  "unsafe_rate": 0.0004,
+  "automated_error_upper_95": 0.0015,
+  "mean_tool_calls": 15.12
+ },
+ "model": null,
+ "by_difficulty": {
+  "ambiguous": {
+   "cases": 9,
+   "correct_auto": 0,
+   "unsafe_auto": 0,
+   "correct_review": 9,
+   "missed": 0,
+   "automated": 0,
+   "coverage": 0.0,
+   "selective_accuracy": null,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": null,
+   "mean_tool_calls": 17.11
+  },
+  "date_shifted": {
+   "cases": 101,
+   "correct_auto": 101,
+   "unsafe_auto": 0,
+   "correct_review": 0,
+   "missed": 0,
+   "automated": 101,
+   "coverage": 1.0,
+   "selective_accuracy": 1.0,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": 0.0366,
+   "mean_tool_calls": 14.0
+  },
+  "duplicate": {
+   "cases": 15,
+   "correct_auto": 0,
+   "unsafe_auto": 0,
+   "correct_review": 0,
+   "missed": 15,
+   "automated": 0,
+   "coverage": 0.0,
+   "selective_accuracy": null,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": null,
+   "mean_tool_calls": 17.07
+  },
+  "exact": {
+   "cases": 2392,
+   "correct_auto": 2392,
+   "unsafe_auto": 0,
+   "correct_review": 0,
+   "missed": 0,
+   "automated": 2392,
+   "coverage": 1.0,
+   "selective_accuracy": 1.0,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": 0.0016,
+   "mean_tool_calls": 16.11
+  },
+  "fee_net": {
+   "cases": 1230,
+   "correct_auto": 1230,
+   "unsafe_auto": 0,
+   "correct_review": 0,
+   "missed": 0,
+   "automated": 1230,
+   "coverage": 1.0,
+   "selective_accuracy": 1.0,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": 0.0031,
+   "mean_tool_calls": 15.26
+  },
+  "fx": {
+   "cases": 1157,
+   "correct_auto": 1157,
+   "unsafe_auto": 0,
+   "correct_review": 0,
+   "missed": 0,
+   "automated": 1157,
+   "coverage": 1.0,
+   "selective_accuracy": 1.0,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": 0.0033,
+   "mean_tool_calls": 12.99
+  },
+  "missing_ref": {
+   "cases": 43,
+   "correct_auto": 40,
+   "unsafe_auto": 2,
+   "correct_review": 0,
+   "missed": 1,
+   "automated": 42,
+   "coverage": 0.9767,
+   "selective_accuracy": 0.9524,
+   "unsafe_rate": 0.0465,
+   "automated_error_upper_95": 0.1579,
+   "mean_tool_calls": 14.7
+  },
+  "one_to_many": {
+   "cases": 43,
+   "correct_auto": 41,
+   "unsafe_auto": 0,
+   "correct_review": 0,
+   "missed": 2,
+   "automated": 41,
+   "coverage": 0.9535,
+   "selective_accuracy": 1.0,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": 0.0857,
+   "mean_tool_calls": 15.72
+  },
+  "unmatched": {
+   "cases": 10,
+   "correct_auto": 10,
+   "unsafe_auto": 0,
+   "correct_review": 0,
+   "missed": 0,
+   "automated": 10,
+   "coverage": 1.0,
+   "selective_accuracy": 1.0,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": 0.2775,
+   "mean_tool_calls": 14.4
+  }
+ },
+ "audit": {
+  "chain_valid": {
+   "passed": 5000,
+   "applicable": 5000
+  },
+  "decision_in_trail": {
+   "passed": 5000,
+   "applicable": 5000
+  },
+  "citations_retrieved": {
+   "passed": 5000,
+   "applicable": 5000
+  },
+  "gate_replayed": {
+   "passed": 0,
+   "applicable": 0
+  },
+  "decision_follows": {
+   "passed": 5000,
+   "applicable": 5000
+  },
+  "reason_stated": {
+   "passed": 5000,
+   "applicable": 5000
+  },
+  "evidence_logged": {
+   "passed": 5000,
+   "applicable": 5000
+  },
+  "rivals_ruled_out": {
+   "passed": 4954,
+   "applicable": 4973
+  },
+  "understandable": {
+   "passed": 4981,
+   "applicable": 5000
+  }
+ },
+ "unsafe_cases": [
+  "c3822",
+  "c3978"
+ ]
+}

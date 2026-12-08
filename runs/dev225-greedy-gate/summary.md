@@ -1,6 +1,6 @@
 # greedy+gate on dev225
 
-Code version fe4d07c, 225 cases.
+Code version c593cd5, 225 cases.
 
 | | Value |
 |---|---|

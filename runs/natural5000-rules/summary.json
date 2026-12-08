@@ -1,10 +1,11 @@
 {
  "run": {
   "system": "rules",
+  "model": null,
   "set": "natural5000",
   "cases": 5000,
-  "started": "2026-12-07T18:50:05+00:00",
-  "code_version": "509a6cc",
+  "started": "2026-12-08T18:16:05+00:00",
+  "code_version": "c593cd5",
   "python": "3.12.7"
  },
  "overall": {
@@ -20,6 +21,7 @@
   "automated_error_upper_95": 0.0012,
   "mean_tool_calls": 8.18
  },
+ "model": null,
  "by_difficulty": {
   "ambiguous": {
    "cases": 9,

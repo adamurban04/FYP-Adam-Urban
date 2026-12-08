@@ -1,0 +1,9 @@
+{
+ "system": "greedy+shuffle",
+ "model": null,
+ "set": "natural5000",
+ "cases": 5000,
+ "started": "2026-12-08T18:19:31+00:00",
+ "code_version": "c593cd5",
+ "python": "3.12.7"
+}

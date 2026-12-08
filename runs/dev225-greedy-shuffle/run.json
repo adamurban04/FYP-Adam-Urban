@@ -1,8 +1,9 @@
 {
  "system": "greedy+shuffle",
+ "model": null,
  "set": "dev225",
  "cases": 225,
- "started": "2026-12-07T17:57:42+00:00",
- "code_version": "2fb6f67",
+ "started": "2026-12-08T18:24:01+00:00",
+ "code_version": "c593cd5",
  "python": "3.12.7"
 }

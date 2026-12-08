@@ -1,6 +1,6 @@
 # greedy+shuffle on dev225
 
-Code version 2fb6f67, 225 cases.
+Code version c593cd5, 225 cases.
 
 | | Value |
 |---|---|
