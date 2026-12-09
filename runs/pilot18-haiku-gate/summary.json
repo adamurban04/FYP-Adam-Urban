@@ -1,0 +1,188 @@
+{
+ "run": {
+  "system": "llm+gate",
+  "model": "anthropic:claude-haiku-5-5",
+  "set": "pilot18",
+  "cases": 18,
+  "started": "2026-12-09T12:35:58+00:00",
+  "code_version": "06499a3",
+  "python": "3.12.7"
+ },
+ "overall": {
+  "cases": 18,
+  "correct_auto": 16,
+  "unsafe_auto": 0,
+  "correct_review": 2,
+  "missed": 0,
+  "automated": 16,
+  "coverage": 0.8889,
+  "selective_accuracy": 1.0,
+  "unsafe_rate": 0.0,
+  "automated_error_upper_95": 0.1936,
+  "mean_tool_calls": 5.33
+ },
+ "model": {
+  "cases": 18,
+  "input_tokens": 167978,
+  "output_tokens": 19114,
+  "mean_turns": 3.17
+ },
+ "by_difficulty": {
+  "ambiguous": {
+   "cases": 2,
+   "correct_auto": 0,
+   "unsafe_auto": 0,
+   "correct_review": 2,
+   "missed": 0,
+   "automated": 0,
+   "coverage": 0.0,
+   "selective_accuracy": null,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": null,
+   "mean_tool_calls": 9.0
+  },
+  "date_shifted": {
+   "cases": 2,
+   "correct_auto": 2,
+   "unsafe_auto": 0,
+   "correct_review": 0,
+   "missed": 0,
+   "automated": 2,
+   "coverage": 1.0,
+   "selective_accuracy": 1.0,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": 0.6576,
+   "mean_tool_calls": 4.0
+  },
+  "duplicate": {
+   "cases": 2,
+   "correct_auto": 2,
+   "unsafe_auto": 0,
+   "correct_review": 0,
+   "missed": 0,
+   "automated": 2,
+   "coverage": 1.0,
+   "selective_accuracy": 1.0,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": 0.6576,
+   "mean_tool_calls": 5.5
+  },
+  "exact": {
+   "cases": 2,
+   "correct_auto": 2,
+   "unsafe_auto": 0,
+   "correct_review": 0,
+   "missed": 0,
+   "automated": 2,
+   "coverage": 1.0,
+   "selective_accuracy": 1.0,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": 0.6576,
+   "mean_tool_calls": 4.0
+  },
+  "fee_net": {
+   "cases": 2,
+   "correct_auto": 2,
+   "unsafe_auto": 0,
+   "correct_review": 0,
+   "missed": 0,
+   "automated": 2,
+   "coverage": 1.0,
+   "selective_accuracy": 1.0,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": 0.6576,
+   "mean_tool_calls": 4.0
+  },
+  "fx": {
+   "cases": 2,
+   "correct_auto": 2,
+   "unsafe_auto": 0,
+   "correct_review": 0,
+   "missed": 0,
+   "automated": 2,
+   "coverage": 1.0,
+   "selective_accuracy": 1.0,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": 0.6576,
+   "mean_tool_calls": 4.0
+  },
+  "missing_ref": {
+   "cases": 2,
+   "correct_auto": 2,
+   "unsafe_auto": 0,
+   "correct_review": 0,
+   "missed": 0,
+   "automated": 2,
+   "coverage": 1.0,
+   "selective_accuracy": 1.0,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": 0.6576,
+   "mean_tool_calls": 5.5
+  },
+  "one_to_many": {
+   "cases": 2,
+   "correct_auto": 2,
+   "unsafe_auto": 0,
+   "correct_review": 0,
+   "missed": 0,
+   "automated": 2,
+   "coverage": 1.0,
+   "selective_accuracy": 1.0,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": 0.6576,
+   "mean_tool_calls": 6.0
+  },
+  "unmatched": {
+   "cases": 2,
+   "correct_auto": 2,
+   "unsafe_auto": 0,
+   "correct_review": 0,
+   "missed": 0,
+   "automated": 2,
+   "coverage": 1.0,
+   "selective_accuracy": 1.0,
+   "unsafe_rate": 0.0,
+   "automated_error_upper_95": 0.6576,
+   "mean_tool_calls": 6.0
+  }
+ },
+ "audit": {
+  "chain_valid": {
+   "passed": 18,
+   "applicable": 18
+  },
+  "decision_in_trail": {
+   "passed": 18,
+   "applicable": 18
+  },
+  "citations_retrieved": {
+   "passed": 18,
+   "applicable": 18
+  },
+  "gate_replayed": {
+   "passed": 16,
+   "applicable": 16
+  },
+  "decision_follows": {
+   "passed": 18,
+   "applicable": 18
+  },
+  "reason_stated": {
+   "passed": 18,
+   "applicable": 18
+  },
+  "evidence_logged": {
+   "passed": 17,
+   "applicable": 18
+  },
+  "rivals_ruled_out": {
+   "passed": 16,
+   "applicable": 16
+  },
+  "understandable": {
+   "passed": 17,
+   "applicable": 18
+  }
+ },
+ "unsafe_cases": []
+}

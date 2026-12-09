@@ -1,0 +1,9 @@
+{
+ "system": "llm+gate",
+ "model": "anthropic:claude-haiku-5-5",
+ "set": "pilot18",
+ "cases": 18,
+ "started": "2026-12-09T12:35:58+00:00",
+ "code_version": "06499a3",
+ "python": "3.12.7"
+}
