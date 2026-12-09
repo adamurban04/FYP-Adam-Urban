@@ -17,12 +17,12 @@ Reconciliation matches a company's own ledger against what its payment processor
 | Evidence gate | built, tested |
 | Stability controls: rerun with the closest rival swapped in, an unchanged repeat, a random shuffle | built, tested, run |
 | Scoring with deferral, trail replay and a fixed understandability checklist | built, tested |
-| Proposer driven by a language model (API or local backend), same tools and controls | built, tested with a scripted model, not yet run |
+| Proposer driven by a language model (API or local backend), same tools and controls | built, tested, first pilot run (18 cases) |
 | Static viewer for runs and trails (development view only) | built |
 | Reopening a decision when a competing record arrives later | not built |
 | PostgreSQL persistence, API, review screen | not built (draft schema in `design/`) |
 
-108 unit tests run on Python 3.10 and 3.12 on every push.
+109 unit tests run on Python 3.10 and 3.12 on every push.
 
 ## How a case is decided
 
@@ -73,7 +73,7 @@ The deterministic systems cost nothing to run, so they use the larger sets: the 
 
 ## Results so far (development cases)
 
-These come from deterministic proposers only. No language model has been run yet.
+The tables below come from the deterministic proposers. The first language-model run follows them.
 
 **dev900** (100 cases of each type)
 
@@ -118,7 +118,22 @@ The swap needs no hand-written rule: it only asks whether the decision survives 
 
 `dev225` and `natural500` give the same picture on fewer cases; all runs are in [runs/](runs/).
 
-**What this shows so far.** The rules never make a wrong automatic decision, but leave most exceptions to a person. A proposer that always commits resolves almost everything but is wrong on every genuinely ambiguous case and on half of the duplicates. With the evidence gate in front of it, none of those wrong decisions got through in 5,700 automatic decisions across dev900 and natural5000, while most of the coverage is kept. The open question is whether a language-model proposer can resolve the reviewed cases without giving up that safety. These numbers are on development data that informed the design; the held-out evaluation comes later.
+**First language-model run (pilot18, Claude Haiku 5.5 through the API)**
+
+Two cases of each type, copied from `dev225`, so the greedy rows are the same 18 cases.
+
+| System | Automated | Wrong automated | Ambiguous sent to review (of 2) | Answerable sent to review | Model tokens (input / output) | Cost |
+|---|---|---|---|---|---|---|
+| greedy | 18 | **2** | 0 | 0 | | |
+| greedy + gate | 16 | 0 | 2 | 0 | | |
+| greedy + swap + gate | 14 | 0 | 2 | **2** | | |
+| llm alone (run twice, `llm+repeat`) | 16 | **0** | 2 | 0 | 300,733 / 33,281 | about $0.05 |
+| llm + gate | 16 | 0 | 2 | 0 | 167,978 / 19,114 | about $0.03 |
+| llm + swap + gate | 16 | 0 | 2 | **0** | 293,996 / 34,053 | about $0.05 |
+
+The model used about 3 turns and 5 tool calls per case. Without a gate, greedy automates both ambiguous cases wrongly; the model sends them to review itself, in one of them naming the competing ledger transaction. With the gate, both proposers reach 16 correct decisions on these 18 cases, because greedy happens to pick the right copy of both duplicates here. The swap separates them: greedy's duplicate picks are coin flips and go to review, while the model's rest on evidence (one copy has no payout) and survive the swap. No model decision changed under the swap or when the case was run again. Two findings: in a first test the model cited a line as `L213-0001707` instead of `settlement_lines:L213-0001707` and the gate refused it, so the submit tool now states the format and returns malformed ids to the model; and in one no-match trail the model ruled lines out from the candidate list without comparing each one, which the checklist flags although the gate agreed. Eighteen cases are a pilot: none wrong out of 16 automated only bounds the error rate at 19%.
+
+**What this shows so far.** The rules never make a wrong automatic decision, but leave most exceptions to a person. A proposer that always commits resolves almost everything but is wrong on every genuinely ambiguous case and on half of the duplicates. With the evidence gate in front of it, none of those wrong decisions got through in 5,700 automatic decisions across dev900 and natural5000, while most of the coverage is kept. The first model run suggests a language-model proposer can make the same safe decisions from evidence rather than by chance, so it keeps them under the swap, and the open question is whether that holds on the full sets. These numbers are on development data that informed the design; the held-out evaluation comes later.
 
 ## Auditability: definition and measures
 
@@ -177,6 +192,6 @@ PYTHONPATH=src python3 demo.py --out output/demo
 
 ## Next
 
-1. First language-model runs on `pilot18` through the same tools, gate and stability controls, with tokens, turns and cost recorded; then `dev225` if the pilot is sound.
+1. Language-model runs on the full `dev225` (cases in parallel to keep the run time down), a second model through the local backend, and the shuffle arm for the model.
 2. Reopening a decision when a competing record arrives later.
 3. Held-out evaluation on October to December 2025, then PostgreSQL persistence, an API and the review screen.
