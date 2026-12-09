@@ -65,6 +65,13 @@ class ModelProposerTests(unittest.TestCase):
         self.assertEqual(kinds.count("model_turn"), 3)
         self.assertTrue(verify_audit(self.trail, result["audit_head"]))
 
+    def test_rerun_tokens_are_counted(self):
+        script = [turn(("find_candidates", {})), turn(submit("match", ["L1"]))]
+        sessions = iter([ScriptedSession(script), ScriptedSession(list(script))])
+        SYSTEMS["llm"] = llm.make_proposer(lambda: next(sessions), "scripted")
+        result = self.decide("llm+repeat", clear_case())
+        self.assertEqual(result["model"]["usage"]["input_tokens"], 400)
+
     def test_the_model_sees_only_the_target_and_the_question(self):
         self.use(turn(submit("review")))
         self.decide("llm", clear_case())

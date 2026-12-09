@@ -62,6 +62,10 @@ def decide(system: str, case: dict, trace_path: Path) -> dict:
         for kind in [c for c in controls if c in stability.KINDS]:
             result = stability.check(proposer, case, proposed, kind, tools)
             calls += result["tool_calls"]
+            if "usage" in result and "model" in extra:
+                totals = extra["model"]["usage"] = dict(extra["model"]["usage"])
+                for key, value in result["usage"].items():
+                    totals[key] = totals.get(key, 0) + value
             extra["stability"] = {key: result[key] for key in ["kind", "rival", "agrees"]}
             if not result["agrees"]:
                 withheld.append(f"{kind}: the decision changed when rerun")

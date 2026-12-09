@@ -82,5 +82,8 @@ def check(proposer, case: dict, proposal: dict, kind: str, tools: CaseTools) -> 
     agrees = rerun["action"] == proposal["action"] and mapped == sorted(proposal["line_ids"])
     result = {"kind": kind, "rival": rival, "rerun_action": rerun["action"],
               "rerun_line_ids": mapped, "agrees": agrees, "tool_calls": rerun_tools.calls}
+    if "usage" in rerun:
+        # a model proposer's rerun costs tokens too
+        result["usage"] = rerun["usage"]
     tools.log("stability_checked", result)
     return result
