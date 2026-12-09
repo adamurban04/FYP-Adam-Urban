@@ -89,6 +89,13 @@ class ModelProposerTests(unittest.TestCase):
         self.assertEqual(result["action"], "review")
         self.assertIn("error", self.session.received[1][0][1])
 
+    def test_short_line_ids_are_sent_back_for_correction(self):
+        short = ("submit_decision", {"action": "match", "line_ids": ["L1"], "reason": "same reference"})
+        self.use(turn(("find_candidates", {})), turn(short), turn(submit("match", ["L1"])))
+        result = self.decide("llm+gate", clear_case())
+        self.assertIn("settlement_lines:", self.session.received[1][0][1]["error"])
+        self.assertEqual((result["action"], result["line_ids"]), ("match", [L + "L1"]))
+
     def test_no_decision_means_review(self):
         self.use(llm.Turn("I am not sure.", [], "end_turn"))
         result = self.decide("llm", clear_case())

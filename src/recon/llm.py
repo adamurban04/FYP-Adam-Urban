@@ -18,6 +18,7 @@ from recon.systems import proposal
 from recon.tools import CaseTools, ToolError
 
 MAX_TURNS = 16
+LINE_PREFIX = "settlement_lines:"
 ACTIONS = ("match", "no_match", "review")
 
 INSTRUCTIONS = """You reconcile one ledger transaction from a company's books against the \
@@ -37,7 +38,7 @@ Submit exactly one decision with submit_decision:
 - match: the line or lines that record this transaction, cited by their locators
 - no_match: no candidate line records this transaction
 - review: the evidence does not settle it; say what is missing
-Only cite lines a tool returned. Say in the reason which evidence decided it and why each \
+Only cite lines a tool returned, by their full locator (for example settlement_lines:L123-0000456). Say in the reason which evidence decided it and why each \
 other fitting line was ruled out."""
 
 TOOL_SPECS = [
@@ -59,7 +60,9 @@ TOOL_SPECS = [
      "description": "Submit the final decision for this case. Call it once, at the end.",
      "parameters": {"type": "object",
                     "properties": {"action": {"type": "string", "enum": list(ACTIONS)},
-                                   "line_ids": {"type": "array", "items": {"type": "string"}},
+                                   "line_ids": {"type": "array", "items": {"type": "string"},
+                                                "description": "full locators exactly as the tools return them, "
+                                                               "e.g. settlement_lines:L123-0000456"},
                                    "reason": {"type": "string"}},
                     "required": ["action", "line_ids", "reason"], "additionalProperties": False}},
 ]
@@ -98,7 +101,9 @@ def read_decision(arguments: dict) -> dict | None:
     action, line_ids, reason = arguments.get("action"), arguments.get("line_ids"), arguments.get("reason")
     if action not in ACTIONS or not isinstance(line_ids, list) or not isinstance(reason, str):
         return None
-    if not all(isinstance(x, str) for x in line_ids) or (action == "match") != bool(line_ids):
+    if not all(isinstance(x, str) and x.startswith(LINE_PREFIX) for x in line_ids):
+        return None
+    if (action == "match") != bool(line_ids):
         return None
     return proposal(action, line_ids, reason)
 
@@ -127,7 +132,9 @@ def make_proposer(new_session, model_name: str):
                 if call.name == "submit_decision":
                     decided = read_decision(call.arguments)
                     if decided is None:
-                        results.append((call, {"error": "a match needs line_ids; no_match and review need none"}))
+                        results.append((call, {"error": "not accepted: a match needs line_ids, no_match and review "
+                                                        "need none, and every line is cited by its full locator "
+                                                        "exactly as the tools return it (settlement_lines:...)"}))
                         continue
                     return {**decided, "model": model_name, "turns": number, "usage": usage}
                 results.append((call, run_tool(tools, call)))
