@@ -21,3 +21,5 @@ build/
 data/recbench-*/
 data/cases/
 runs/*/traces/
+# the model runs keep their audit trails, since a model cannot be rerun to the same output
+!runs/pilot18-haiku-*/traces/

@@ -148,6 +148,18 @@ A decision is auditable when a reviewer can check it without trusting the system
 
 The trail is tamper-evident, not tamper-proof. Edits or truncation show up when the trail is checked against a separately kept head hash, but whoever controls that head could rewrite everything.
 
+## Reproduce the results
+
+`reproduce.ipynb` rebuilds every result above from the public data and checks it against the committed runs:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -e ".[data,notebook]"
+.venv/bin/jupyter lab reproduce.ipynb                             # then Run > Run All Cells
+```
+
+It downloads RecBench at a pinned revision, builds the case sets with seed 4242 and checks that they are byte-identical to the ones used here, runs the seven deterministic systems on the four case sets, and compares every summary with the one in `runs/`. The model runs cannot be repeated exactly, so their full audit trails are committed (`runs/pilot18-haiku-*/traces/`) and the notebook re-scores them without calling the model. New results go to `output/reproduce/`.
+
 ## Run it
 
 Python 3.10 or later.
@@ -173,7 +185,7 @@ Controls are added to a proposer with `+`, for example `greedy+swap+gate`. A mod
 .venv/bin/python -m recon.run --set pilot18 --system llm+gate --model ollama:qwen3:4b --run-name pilot18-qwen-gate
 ```
 
-Case files go to `data/cases/` and answers to `private/truth/`; neither is committed. Decision-side code (`recon/*.py`) cannot import the benchmark package or mention the answer tables, and `tests/test_boundaries.py` fails if it does. Each run folder keeps `run.json` (system, set, code version), `decisions.jsonl` and the scored `summary.md`. The full trails stay local.
+Case files go to `data/cases/` and answers to `private/truth/`; neither is committed. Decision-side code (`recon/*.py`) cannot import the benchmark package or mention the answer tables, and `tests/test_boundaries.py` fails if it does. Each run folder keeps `run.json` (system, set, code version), `decisions.jsonl` and the scored `summary.md`. The full audit trails stay local, except for the model runs.
 
 The original starter, with four hand-checked EUR cases and the first local audit chain, still runs:
 
@@ -188,6 +200,7 @@ PYTHONPATH=src python3 demo.py --out output/demo
 - `src/recon/tools.py`, `systems.py`, `llm.py`, `gate.py`, `stability.py`, `run.py`: tools, proposers, model proposer, evidence gate, stability controls, runner
 - `src/recon/benchmark/`: evaluator side: loading RecBench, building cases, scoring, trail replay and checklist, viewer
 - `scripts/fetch_recbench.py`: dataset download and checks
+- `reproduce.ipynb`: rebuilds and checks every committed result
 - `runs/`: committed results; `docs/`: design notes and example trails; `design/`: draft database schema and tool contracts
 
 ## Next

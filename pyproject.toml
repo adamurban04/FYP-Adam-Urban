@@ -15,6 +15,8 @@ dependencies = []
 data = ["duckdb>=1.0"]
 # the Anthropic API backend of the model proposer; the local (ollama) backend needs nothing extra
 llm = ["anthropic"]
+# jupyter, only to open and run reproduce.ipynb
+notebook = ["jupyterlab", "ipykernel"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
